@@ -1,0 +1,495 @@
+{
+ "version": 1,
+ "canva": {
+  "pageWidth": 1440,
+  "exportFolder": "design/canva",
+  "exportFormat": "PNG",
+  "note": "Canvaは1セクション1ページで作り、ページ名をcanvaPageと同じにします。"
+ },
+ "sections": [
+  {
+   "id": "common",
+   "canvaPage": "00_common",
+   "label": "サイト全体"
+  },
+  {
+   "id": "hero",
+   "canvaPage": "01_hero",
+   "label": "トップ"
+  },
+  {
+   "id": "facts",
+   "canvaPage": "02_facts",
+   "label": "基本情報"
+  },
+  {
+   "id": "about",
+   "canvaPage": "03_about",
+   "label": "体験の特徴"
+  },
+  {
+   "id": "flow",
+   "canvaPage": "04_flow",
+   "label": "当日の流れ"
+  },
+  {
+   "id": "gallery",
+   "canvaPage": "05_gallery",
+   "label": "体験の風景"
+  },
+  {
+   "id": "teacher",
+   "canvaPage": "06_teacher",
+   "label": "講師紹介"
+  },
+  {
+   "id": "access",
+   "canvaPage": "07_access",
+   "label": "アクセス"
+  },
+  {
+   "id": "reserve",
+   "canvaPage": "08_reserve",
+   "label": "ご予約"
+  },
+  {
+   "id": "legal",
+   "canvaPage": "09_legal",
+   "label": "特定商取引法に基づく表記"
+  }
+ ],
+ "layouts": [
+  {
+   "id": "classic",
+   "label": "左右に並べる",
+   "recommend": "文章と写真を同じくらい見せたい方に"
+  },
+  {
+   "id": "photo",
+   "label": "写真を大きく",
+   "recommend": "雰囲気の伝わる横長の写真がある方に"
+  },
+  {
+   "id": "simple",
+   "label": "中央にまとめる",
+   "recommend": "写真が少ない方、文章を落ち着いて読んでほしい方に"
+  }
+ ],
+ "colors": [
+  {
+   "var": "--paper",
+   "label": "背景"
+  },
+  {
+   "var": "--ink",
+   "label": "文字"
+  },
+  {
+   "var": "--green",
+   "label": "メインの色"
+  },
+  {
+   "var": "--sage",
+   "label": "淡い面の色"
+  },
+  {
+   "var": "--rust",
+   "label": "小見出しの色"
+  }
+ ],
+ "slots": [
+  {
+   "id": "salon.name",
+   "section": "common",
+   "type": "text",
+   "label": "サロン名",
+   "required": true
+  },
+  {
+   "id": "meta.description",
+   "section": "common",
+   "type": "meta",
+   "label": "検索結果に出る説明文"
+  },
+  {
+   "id": "ogp.image",
+   "section": "common",
+   "type": "image",
+   "label": "SNSで共有したときの画像",
+   "width": 1200,
+   "height": 630,
+   "output": "ogp.jpg",
+   "required": true
+  },
+  {
+   "id": "hero.eyebrow",
+   "section": "hero",
+   "type": "text",
+   "label": "小見出し"
+  },
+  {
+   "id": "hero.title",
+   "section": "hero",
+   "type": "text",
+   "label": "大見出し",
+   "multiline": true
+  },
+  {
+   "id": "hero.body",
+   "section": "hero",
+   "type": "text",
+   "label": "紹介文",
+   "multiline": true
+  },
+  {
+   "id": "hero.button",
+   "section": "hero",
+   "type": "text",
+   "label": "ボタンの文字"
+  },
+  {
+   "id": "hero.image",
+   "section": "hero",
+   "type": "image",
+   "label": "トップの写真",
+   "width": 1600,
+   "height": 1200,
+   "required": true
+  },
+  {
+   "id": "facts.time",
+   "section": "facts",
+   "type": "text",
+   "label": "所要時間",
+   "required": true
+  },
+  {
+   "id": "facts.price",
+   "section": "facts",
+   "type": "text",
+   "label": "料金（税込）",
+   "required": true
+  },
+  {
+   "id": "facts.capacity",
+   "section": "facts",
+   "type": "text",
+   "label": "定員",
+   "required": true
+  },
+  {
+   "id": "facts.age",
+   "section": "facts",
+   "type": "text",
+   "label": "対象年齢",
+   "required": true
+  },
+  {
+   "id": "about.eyebrow",
+   "section": "about",
+   "type": "text",
+   "label": "小見出し"
+  },
+  {
+   "id": "about.title",
+   "section": "about",
+   "type": "text",
+   "label": "見出し"
+  },
+  {
+   "id": "about.body1",
+   "section": "about",
+   "type": "text",
+   "label": "説明文 1",
+   "multiline": true
+  },
+  {
+   "id": "about.body2",
+   "section": "about",
+   "type": "text",
+   "label": "説明文 2",
+   "multiline": true
+  },
+  {
+   "id": "about.image",
+   "section": "about",
+   "type": "image",
+   "label": "体験の写真",
+   "width": 1400,
+   "height": 1100,
+   "required": true
+  },
+  {
+   "id": "flow.eyebrow",
+   "section": "flow",
+   "type": "text",
+   "label": "小見出し"
+  },
+  {
+   "id": "flow.title",
+   "section": "flow",
+   "type": "text",
+   "label": "見出し"
+  },
+  {
+   "id": "flow.step1.title",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 1 の見出し"
+  },
+  {
+   "id": "flow.step1.body",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 1 の説明",
+   "multiline": true
+  },
+  {
+   "id": "flow.step2.title",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 2 の見出し"
+  },
+  {
+   "id": "flow.step2.body",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 2 の説明",
+   "multiline": true
+  },
+  {
+   "id": "flow.step3.title",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 3 の見出し"
+  },
+  {
+   "id": "flow.step3.body",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 3 の説明",
+   "multiline": true
+  },
+  {
+   "id": "flow.step4.title",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 4 の見出し"
+  },
+  {
+   "id": "flow.step4.body",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 4 の説明",
+   "multiline": true
+  },
+  {
+   "id": "flow.step5.title",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 5 の見出し"
+  },
+  {
+   "id": "flow.step5.body",
+   "section": "flow",
+   "type": "text",
+   "label": "流れ 5 の説明",
+   "multiline": true
+  },
+  {
+   "id": "gallery.title",
+   "section": "gallery",
+   "type": "text",
+   "label": "見出し"
+  },
+  {
+   "id": "gallery.image1",
+   "section": "gallery",
+   "type": "image",
+   "label": "風景の写真 1",
+   "width": 1200,
+   "height": 800,
+   "required": true
+  },
+  {
+   "id": "gallery.caption1",
+   "section": "gallery",
+   "type": "text",
+   "label": "写真 1 の説明"
+  },
+  {
+   "id": "gallery.image2",
+   "section": "gallery",
+   "type": "image",
+   "label": "風景の写真 2",
+   "width": 1200,
+   "height": 800,
+   "required": true
+  },
+  {
+   "id": "gallery.caption2",
+   "section": "gallery",
+   "type": "text",
+   "label": "写真 2 の説明"
+  },
+  {
+   "id": "teacher.eyebrow",
+   "section": "teacher",
+   "type": "text",
+   "label": "小見出し"
+  },
+  {
+   "id": "teacher.name",
+   "section": "teacher",
+   "type": "text",
+   "label": "講師のお名前",
+   "required": true
+  },
+  {
+   "id": "teacher.career",
+   "section": "teacher",
+   "type": "text",
+   "label": "流派・資格・経歴",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "teacher.body",
+   "section": "teacher",
+   "type": "text",
+   "label": "紹介文",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "teacher.image",
+   "section": "teacher",
+   "type": "image",
+   "label": "講師の写真",
+   "width": 1200,
+   "height": 1200,
+   "required": true
+  },
+  {
+   "id": "access.eyebrow",
+   "section": "access",
+   "type": "text",
+   "label": "小見出し"
+  },
+  {
+   "id": "access.title",
+   "section": "access",
+   "type": "text",
+   "label": "見出し"
+  },
+  {
+   "id": "access.venue",
+   "section": "access",
+   "type": "text",
+   "label": "会場名と住所",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "access.station",
+   "section": "access",
+   "type": "text",
+   "label": "最寄り駅",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "access.map",
+   "section": "access",
+   "type": "map",
+   "label": "Googleマップ",
+   "required": true
+  },
+  {
+   "id": "reserve.eyebrow",
+   "section": "reserve",
+   "type": "text",
+   "label": "小見出し"
+  },
+  {
+   "id": "reserve.title",
+   "section": "reserve",
+   "type": "text",
+   "label": "見出し"
+  },
+  {
+   "id": "reserve.booking",
+   "section": "reserve",
+   "type": "text",
+   "label": "ご予約の説明",
+   "multiline": true
+  },
+  {
+   "id": "reserve.cancel",
+   "section": "reserve",
+   "type": "text",
+   "label": "キャンセル規定",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "reserve.clothes",
+   "section": "reserve",
+   "type": "text",
+   "label": "服装・持ち物",
+   "multiline": true
+  },
+  {
+   "id": "reserve.photo",
+   "section": "reserve",
+   "type": "text",
+   "label": "写真・動画",
+   "multiline": true
+  },
+  {
+   "id": "reserve.button",
+   "section": "reserve",
+   "type": "text",
+   "label": "ボタンの文字"
+  },
+  {
+   "id": "reserve.link",
+   "section": "reserve",
+   "type": "link",
+   "label": "予約先（メールアドレスかURL）",
+   "required": true
+  },
+  {
+   "id": "legal.business",
+   "section": "legal",
+   "type": "text",
+   "label": "事業者名",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "legal.representative",
+   "section": "legal",
+   "type": "text",
+   "label": "代表者名",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "legal.contact",
+   "section": "legal",
+   "type": "text",
+   "label": "所在地・連絡先",
+   "multiline": true,
+   "required": true
+  },
+  {
+   "id": "legal.payment",
+   "section": "legal",
+   "type": "text",
+   "label": "料金・支払方法・返金",
+   "multiline": true,
+   "required": true
+  }
+ ]
+}

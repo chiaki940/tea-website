@@ -4,3 +4,63 @@
 @media(min-width:701px){.footer nav{flex-wrap:wrap;row-gap:12px}.footer nav a{white-space:nowrap}}
 @media(max-width:700px){#tokushoho dl{grid-template-columns:100%}#tokushoho dt{padding-bottom:4px}#tokushoho dd{border:0;padding-top:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body{overflow-wrap:anywhere}
+img,.map,.map iframe{min-width:0}
+.map{grid-template-columns:minmax(0,1fr);grid-template-rows:100%}
+.map iframe{width:100%;height:100%;border:0}
+.facts strong{white-space:normal}
+.button{max-width:100%}
+
+[data-layout="photo"] .hero{
+  position:relative;
+  isolation:isolate;
+  grid-template-columns:100%;
+  min-height:clamp(520px,52vw,780px);
+  background:#20241c;
+  color:white;
+}
+[data-layout="photo"] .hero>img,
+[data-layout="photo"] .hero::before{
+  position:absolute;
+  inset:0;
+  height:100%;
+  min-height:0;
+  max-height:none;
+  z-index:-2;
+}
+[data-layout="photo"] .hero::before{
+  content:"";
+  background:linear-gradient(90deg,rgba(12,18,10,.81),rgba(12,18,10,.59));
+  z-index:-1;
+}
+[data-layout="photo"] .hero-copy{padding:80px 8.7%}
+[data-layout="photo"] .hero .eyebrow{color:white}
+[data-layout="photo"] .hero .button{background:white;color:#20241c}
+[data-layout="photo"] #about>img{min-height:85vw;max-height:none}
+@media(min-width:701px){
+  [data-layout="photo"] #about{grid-template-columns:40% 60%}
+  [data-layout="photo"] #about>img{min-height:clamp(490px,48vw,760px)}
+}
+
+[data-layout="simple"] main{text-align:center}
+[data-layout="simple"] :is(.hero,.facts,.split,.steps,.photos,.access,.reserve-grid),
+[data-layout="simple"] #tokushoho dl{
+  grid-template-columns:minmax(0,1fr);
+  gap:36px;
+}
+[data-layout="simple"] main>section{padding:clamp(72px,9vw,140px) 8%}
+[data-layout="simple"] :is(.copy,.hero-copy){align-items:center;padding:0}
+[data-layout="simple"] main :is(img,.map,article,dl){max-width:680px;margin-inline:auto}
+[data-layout="simple"] main img{height:auto;min-height:0;max-height:none}
+[data-layout="simple"] .teacher img{max-width:380px}
+[data-layout="simple"] .map{width:100%}
+[data-layout="simple"] .facts div,
+[data-layout="simple"] .steps,
+[data-layout="simple"] .steps article{padding:0;border:0}
+[data-layout="simple"] .steps::before,
+[data-layout="simple"] .steps article::before{display:none}
+[data-layout="simple"] #tokushoho dl{gap:0}
+[data-layout="simple"] #tokushoho dt{padding-bottom:6px}
+[data-layout="simple"] #tokushoho dd{border:0;padding:0 0 24px}
+[data-layout="simple"] .photos{margin-inline:auto}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com; frame-src 'self' https://www.google.com/maps/embed https://www.google.com/maps/embed/; base-uri 'self'; form-action 'none'; object-src 'none'">
+<title>ホームページを整える｜テーブル茶道</title>
+<link rel="stylesheet" href="edit.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><h1>ホームページを整える</h1><button id="remaining" disabled>読み込んでいます</button>
+<button id="toggle">プレビューを見る</button></header>
+<p id="notice" role="alert"></p>
+<main hidden>
+<section id="steps" aria-label="編集の手順">
+<details open><summary>① はじめに</summary>
+<p>文章と写真を組み合わせてページを作ります。<br>プレビューで仕上がりを確認できます。<br>公開するまで、今のホームページは変わりません。</p>
+<p>必須の欄には「＊」が付きます。「あと何個」のボタンで未入力の欄に移れます。</p>
+<p id="status" role="status"></p><button id="reset">最初からやり直す</button></details>
+<details><summary>② 配置を選ぶ</summary>
+<label>横長のよい写真がありますか<select id="wide"><option>あります</option><option>ありません</option></select></label>
+<label>文章と写真のどちらを見せたいですか<select id="priority"><option>同じくらいです</option><option>写真です</option><option>文章です</option></select></label>
+<p id="advice" role="status"></p><div id="layouts"></div></details>
+<details><summary>③ 色を選ぶ</summary><div id="sets"></div><div id="colors"></div><p role="status" id="ratio"></p></details>
+<details><summary>④ 写真を入れる</summary><p>写真を選ぶか、各欄にドラッグして離します。撮影場所などの記録を除いてJPEGにします。SNS用は中央を横長に切り取ります。</p><div id="photos"></div></details>
+<details><summary>⑤ 文字と予約先・地図を直す</summary><div id="words"></div></details>
+<details><summary>⑥ Canvaと見比べる</summary>
+<label>見比べる場所<select id="section"></select></label>
+<label>Canvaから保存したPNG画像<input type="file" accept="image/png" id="png"></label>
+<p>画像はこの端末だけで表示します。別の場所を選ぶと比較を終了します。</p>
+<label>見せ方<select id="mode"><option>重ねます</option><option>横に並べます</option></select></label>
+<label>画像の濃さ<input type="range" id="opacity" value="50"></label>
+<button id="stop">比較を終了する</button>
+<label>制作を手伝うエージェントへの依頼文<textarea id="prompt" rows="5" readonly></textarea></label>
+<button id="copy">依頼文をコピーする</button><span role="status" id="copied"></span></details>
+<details><summary>⑦ 確認と公開</summary>
+<p id="check"></p><button id="save" disabled>反映用ファイルを保存</button>
+<div id="guide" hidden><ol>
+<li>保存した tea-website-update.zip を開きます。複数のファイルをまとめたものです。</li>
+<li><a href="https://github.com/chiaki940/tea-website/upload/main" target="_blank" rel="noopener noreferrer">GitHubのアップロード画面</a>を開きます。サイトの保管場所の持ち主か、編集を許された方のGitHubログインが必要です。</li>
+<li>開いたフォルダの中身を全部ドラッグして置きます。</li>
+<li>「Commit changes」で変更を確定します。</li><li>1〜2分で反映されます。公開後にこの画面を再読み込みしてください。</li></ol></div></details>
+</section>
+<section id="preview" aria-label="プレビュー">
+<nav><button aria-pressed="true" id="pc">パソコン幅</button><button aria-pressed="false" id="phone">スマホ幅</button></nav>
+<p>文字や写真を押すと入力欄に移ります。</p>
+<div id="stage"><iframe title="仕上がりの確認" sandbox="allow-same-origin"></iframe><img id="overlay" alt="Canvaの見本" hidden></div>
+</section></main>
+</body></html>
