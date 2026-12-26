@@ -43,3 +43,13 @@ h1{width:100%}
 .view #preview{display:block}
 #stage{height:calc(100dvh - 240px)}
 }
+fieldset{min-width:0;margin:16px 0;border:1px solid #dcdfd1;border-radius:10px}
+input[type=radio],input[type=checkbox]{display:inline;width:auto;min-height:auto;vertical-align:middle;margin:0 6px 0 0}
+#samples label{cursor:pointer;padding:6px;margin:4px 0;border-radius:6px}
+#samples label:has(:checked){background:#e5ebdb}
+#samples small{display:block;margin-left:22px}
+.publish{display:flex;gap:12px;align-items:center}
+#publish{flex:none;padding-inline:18px}
+#publish:enabled{background:#34533f;color:white}
+#summary{font-size:.9rem}
+[hidden]{display:none!important}

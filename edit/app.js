@@ -1,3 +1,5 @@
+import {publish,keyError} from './github.js'
+import {fontURL,fontValue,themeValues,validDraft,delta,mergeLatest} from './lib.js'
 import {writeText,rebase,titles,link,mapURL,changes,missing,contrast,zip} from './lib.js'
 
 const $ = id => document.getElementById(id)
@@ -20,22 +22,25 @@ const nodes = (doc,id) => doc.querySelectorAll('[data-edit="'+id+'"]')
 const meta = (doc,key) => doc.querySelector('meta[property="'+key+'"]')
 const isOG = id => id==='ogp.image'
 
-function read({id,type}) {
+function read({id,type},original) {
   if (isOG(id)) return {src:publishedOG?'ogp.jpg':'',alt:''}
   if (type==='meta') return original.querySelector('meta[name=description]').content
   const el = nodes(original,id)[0]
   if (!el) throw Error('公開ページに '+id+' の編集欄がありません。')
+  if(type==='image' && !el.matches('img[src]') || type==='link' && !el.matches('a[href]') ||
+     type==='map' && !el.matches('div.map') || type==='text' && el.querySelector(':not(br)'))
+    throw Error('編集欄の形式を確認してください。')
   if (type==='image') return {src:el.getAttribute('src'),alt:el.alt}
   if (type==='map') return el.querySelector('iframe')?.getAttribute('src') || ''
   if (type==='link') return el.getAttribute('href').replace(/^mailto:/,'')
   return Array.from(el.childNodes,n=>n.nodeName==='BR'?'\n':n.textContent).join('')
 }
 
-function apply(doc,id,live=false) {
-  const v = values[id]
+function apply(doc,id,live=false,state=values) {
+  const v = state[id]
   if (id==='layout') { doc.body.dataset.layout=v; return }
   if (id.startsWith('--')) {
-    doc.getElementById('theme').textContent=':root{'+site.colors.map(c=>c.var+':'+values[c.var]).join(';')+'}'
+    setTheme(doc,state)
     return
   }
   const slot = site.slots.find(s=>s.id===id)
@@ -78,6 +83,36 @@ function apply(doc,id,live=false) {
   }
 }
 
+function setTheme(doc,state) {
+  const selected=site.fontSlots.map(c=>site.fonts.find(f=>f.id===state[c.var]))
+  const rules=site.colors.map(c=>c.var+':'+state[c.var])
+  site.fontSlots.forEach((c,i)=>rules.push(c.var+':'+fontValue(selected[i])))
+  doc.getElementById('theme').textContent=':root{'+rules.join(';')+'}'
+  const sheet=doc.querySelector('link#fonts,link[href^="https://fonts.googleapis.com/css2"]') || add(doc.head,'link')
+  sheet.id='fonts'
+  sheet.rel='stylesheet'
+  sheet.href=fontURL(selected)
+}
+
+function readPage(doc,strict=false) {
+  const css=doc.querySelector('style#theme')?.textContent
+  if(!css || !doc.body.dataset.layout) throw Error('配置と色の設定を確認してください。')
+  const state={layout:doc.body.dataset.layout,...themeValues(site,css,strict)}
+  for(const key of ['og:image','og:title','og:site_name','og:description'])
+    if(!meta(doc,key)) throw Error('共有用の設定を確認してください。')
+  if(!doc.querySelector('title') || nodes(doc,'salon.name').length<3) throw Error('サロン名の設定を確認してください。')
+  for(const slot of site.slots) state[slot.id]=read(slot,doc)
+  return state
+}
+
+let busy=false, publishingPhotos=new Set()
+const labels=patch=>Object.keys(patch).map(id=>{
+  if(id==='layout') return '配置'
+  if(id.startsWith('--')) return [...site.colors,...site.fontSlots].find(c=>c.var===id).label
+  const slot=site.slots.find(s=>s.id===id)
+  return site.sections.find(s=>s.id===slot.section).label+'の'+slot.label
+})
+
 function unavailable() {
   db=null
   $('notice').textContent='この環境では下書きを保存できません。画面を閉じる前に反映用ファイルを保存してください。'
@@ -91,13 +126,22 @@ function request(req) {
 }
 async function restore() {
   try {
-    const open=indexedDB.open('tea:'+root.pathname,1)
-    open.onupgradeneeded=()=>open.result.createObjectStore('slots')
+    const open=indexedDB.open('tea:'+root.pathname,2)
+    open.onupgradeneeded=()=>{
+      if(!open.result.objectStoreNames.contains('slots')) open.result.createObjectStore('slots')
+      open.result.createObjectStore('keys')
+    }
+    open.onblocked=()=>{$('notice').textContent='他のタブの編集ページを閉じてください。'}
     db=await request(open)
     const store=db.transaction('slots').objectStore('slots')
     const [keys,data]=await Promise.all([request(store.getAllKeys()),request(store.getAll())])
-    values=rebase(base,Object.fromEntries(keys.map((id,i)=>[id,data[i]])),publishedOG)
+    values=rebase(base,validDraft(site,Object.fromEntries(keys.map((id,i)=>[id,data[i]]))),publishedOG)
     persist(keys)
+    const saved=await request(db.transaction('keys').objectStore('keys').get('publish'))
+    if(saved && !keyError(saved)) {
+      $('key').value=saved
+      $('remember').checked=true
+    }
   } catch { unavailable() }
 }
 function persist(keys) {
@@ -134,7 +178,14 @@ function refresh() {
   $('remaining').textContent='必須　あと'+todo.length+'個'
   $('remaining').disabled=!todo.length
   $('remaining').onclick=()=>jump(invalid.values().next().value || todo[0].id)
-  const dirty=Object.keys(changes(base,values)).length
+  const names=labels(changes(base,values))
+  const dirty=names.length
+  $('summary').textContent='必須は残り'+todo.length+'個です。'+(dirty?'変更項目は'+names.join('、')+'です。':'変更はありません。')
+  const key=$('key').value
+  $('publish').disabled=!!(busy || pending || invalid.size || !dirty || keyError(key))
+  for(const id of ['reset','forget','key']) $(id).disabled=busy
+  $('remember').disabled=busy || !db
+  for(const input of $('samples').querySelectorAll('input')) input.checked=values[input.name]===input.value
   $('save').disabled=!!(pending || invalid.size || !dirty)
   $('check').textContent=invalid.size?'「⑤ 文字と予約先・地図を直す」で赤い案内のある欄を確認してください。':pending?'写真を処理しています。':
     !dirty?'変更はありません。':todo.length?'未記入や仮写真が残っています。公開前にご確認ください。':'必須の入力が済みました。プレビューでご確認ください。'
@@ -173,7 +224,7 @@ async function convert(file,slot) {
   const hash=await digest(blob)
   const src=isOG(id)?'ogp.jpg':'images/'+id.replaceAll('.','-')+'-'+hash.slice(0,8)+'.jpg'
   const alt=values[id].alt
-  return (isOG(id)?hash===publishedOG:src===base[id].src)?{src,alt}:{src,alt,hash,blob}
+  return !publishingPhotos.has(id) && (isOG(id)?hash===publishedOG:src===base[id].src)?{src,alt}:{src,alt,hash,blob}
 }
 function thumbnail(id) {
   URL.revokeObjectURL(urls[id])
@@ -210,7 +261,7 @@ function photo(slot,label) {
   box.ondragleave=()=>box.classList.remove('over')
   box.ondrop=e=>{e.preventDefault();box.classList.remove('over');select(e.dataTransfer.files[0])}
   if(!isOG(id)) {
-    const alt=add(add(box,'label','写真の説明（画像が見えないときに読み上げます）'),'input')
+    const alt=fields[id+'.alt']=add(add(box,'label','写真の説明（画像が見えないときに読み上げます）'),'input')
     alt.value=values[id].alt
     alt.oninput=()=>change(id,{...values[id],alt:alt.value})
   }
@@ -243,6 +294,24 @@ function word(parent,slot,label) {
 }
 
 function controls() {
+  const sheet=add(document.head,'link')
+  sheet.rel='stylesheet'
+  sheet.href=fontURL(site.fonts)
+  for(const slot of site.fontSlots) {
+    const group=add($('samples'),'fieldset')
+    add(group,'legend',slot.label)
+    for(const font of site.fonts) {
+      const label=add(group,'label')
+      label.style.fontFamily=fontValue(font)
+      const radio=add(label,'input')
+      radio.type='radio'
+      radio.name=slot.var
+      radio.value=font.id
+      radio.onchange=()=>change(slot.var,font.id)
+      label.append('お茶の時間　'+font.family)
+      add(label,'small',font.label)
+    }
+  }
   for(const layout of site.layouts) {
     const b=add($('layouts'),'button')
     b.value=layout.id
@@ -369,6 +438,10 @@ function setupPreview() {
     if(file.type!=='image/png') return overlay.onerror()
     overlay.src=URL.createObjectURL(file)
   }
+  renderPreview()
+}
+function renderPreview() {
+  preview=null
   const doc=original.cloneNode(true)
   const baseTag=doc.createElement('base')
   baseTag.href=root.href
@@ -404,6 +477,7 @@ async function download() {
     apply(doc,id)
     if(v.blob) files[v.src]=v.blob
   }
+  setTheme(doc,values)
   files['index.html']='<!doctype html>\n'+doc.documentElement.outerHTML
   const a=document.createElement('a')
   a.download='tea-website-update.zip'
@@ -419,11 +493,7 @@ async function start() {
   site=await data.json()
   original=new DOMParser().parseFromString(await html.text(),'text/html')
   try { publishedOG=await digest(await (await fresh('ogp.jpg')).blob()) } catch { publishedOG='' }
-  base.layout=original.body.dataset.layout
-  const theme=original.getElementById('theme')?.textContent
-  if(!theme || !base.layout) throw Error('公開ページの配置と色の編集設定を確認してください。')
-  for(const c of site.colors) base[c.var]=theme.match(new RegExp(c.var+'\\s*:\\s*(#[a-f0-9]{6})','i'))[1].toLowerCase()
-  for(const s of site.slots) base[s.id]=read(s)
+  Object.assign(base,readPage(original))
   values={...base}
   await restore()
   controls()
@@ -431,4 +501,143 @@ async function start() {
   document.querySelector('main').hidden=false
   setupPreview()
 }
+
+
+async function storeKey(key='') {
+  try {
+    const tx=db.transaction('keys','readwrite')
+    const store=tx.objectStore('keys')
+    if(key) store.put(key,'publish')
+    else store.delete('publish')
+    await new Promise((resolve,reject)=>{
+      tx.oncomplete=resolve
+      tx.onabort=reject
+    })
+    $('keyStatus').textContent=key?'このブラウザに鍵を保存しました。':'編集ページに保存した鍵を消しました。'
+  } catch {
+    $('keyStatus').textContent='鍵の保存先を操作できません。ブラウザのサイトデータを確認してください。'
+  }
+}
+$('key').oninput=()=>{
+  const key=$('key').value
+  $('keyStatus').textContent=key?keyError(key):''
+  refresh()
+}
+$('remember').onchange=()=>{
+  if(!$('remember').checked) storeKey()
+}
+$('forget').onclick=()=>{
+  $('remember').checked=false
+  $('key').value=''
+  refresh()
+  if(db) return storeKey()
+  $('keyStatus').textContent='入力欄を空にしました。保存済みの鍵はブラウザのサイトデータから削除してください。'
+}
+
+const parse=html=>new DOMParser().parseFromString(html,'text/html')
+function prepareFiles(html,patch) {
+  const doc=parse(html)
+  let latest
+  try { latest=readPage(doc,true) }
+  catch { throw Error('最新版に必要な編集欄がないか、設定が変わっています。書き込まずに停止しました。再読み込みして設定をご確認ください。') }
+  const state=mergeLatest(latest,patch)
+  const files={}
+  const before=doc.documentElement.outerHTML
+  for(const [id,v] of Object.entries(changes(latest,state))) {
+    apply(doc,id,false,state)
+    if(v.blob) files[v.src]=v.blob
+  }
+  if(!doc.querySelector('link#fonts') || site.fontSlots.some(s=>!doc.getElementById('theme').textContent.includes(s.var)))
+    setTheme(doc,state)
+  const after=doc.documentElement.outerHTML
+  files['index.html']=before===after?html:'<!doctype html>\n'+after
+  return files
+}
+
+async function waitForPages(files) {
+  const end=Date.now()+180000
+  const images=Object.entries(files).filter(([path])=>path!=='index.html')
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),180000)
+  try {
+    while(Date.now()<end) {
+      try {
+        const get=async path=>{
+          const r=await fetch(new URL(path,root),{cache:'no-store',signal:controller.signal})
+          if(!r.ok) throw Error()
+          return r
+        }
+        if(await (await get('index.html')).text()===files['index.html']) {
+          const matches=await Promise.all(images.map(async ([path,data])=>
+            await digest(await (await get(path)).blob())===await digest(data)))
+          if(matches.every(Boolean)) return true
+        }
+      } catch { /* 配信の切り替え中も期限まで確認します。 */ }
+      await new Promise(resolve=>setTimeout(resolve,Math.min(5000,end-Date.now())))
+    }
+    return false
+  } finally { clearTimeout(timer) }
+}
+
+function acceptPublished(html,snapshot) {
+  const edits=delta(snapshot,values)
+  original=parse(html)
+  if(snapshot['ogp.image'].blob) publishedOG=snapshot['ogp.image'].hash
+  Object.assign(base,readPage(original))
+  values=rebase(base,edits,publishedOG)
+  persist(Object.keys(base))
+  for(const slot of site.slots) {
+    const id=slot.id
+    if(slot.type==='image') {
+      thumbnail(id)
+      if(!isOG(id)) fields[id+'.alt'].value=values[id].alt
+    } else if(!invalid.has(id) && !Object.hasOwn(edits,id)) fields[id].value=values[id]
+  }
+  for(const c of site.colors) fields[c.var].value=values[c.var]
+  renderPreview()
+}
+
+$('publication').onsubmit=async event=>{
+  event.preventDefault()
+  if($('publish').disabled || busy) return
+  const key=$('key').value
+  const progress=text=>{$('progress').textContent=text}
+  if(keyError(key)) return progress(keyError(key))
+  const snapshot={...values}
+  const patch=delta(base,snapshot)
+  publishingPhotos=new Set(Object.keys(patch).filter(id=>patch[id].blob))
+  busy=true
+  refresh()
+  $('result').hidden=true
+  try {
+    const files=await publish({key,labels:labels(patch),prepare:html=>prepareFiles(html,patch),progress})
+    if($('remember').checked) await storeKey(key)
+    progress('反映待ちです。公開ページを確認しています。')
+    if(await waitForPages(files)) {
+      acceptPublished(files['index.html'],snapshot)
+      progress('公開されました。')
+    } else progress('反映に時間がかかっています。しばらくしてから公開ページをご確認ください。')
+    $('result').hidden=false
+  } catch(e) {
+    if(e.status===401) await $('forget').onclick()
+    progress(e.message && !e.message.includes(key)?e.message:'公開状況と入力内容をご確認ください。')
+  } finally {
+    publishingPhotos.clear()
+    busy=false
+    refresh()
+  }
+}
+
+// 鍵を本文や写真の説明に誤って貼り付けても、下書きや ZIP に入りません。
+$('steps').addEventListener('input',event=>{
+  const field=event.target
+  if(field===$('key') || !field.matches('textarea,input[type=text],input:not([type])')) return
+  if(/github_pat_|ghp_/.test(field.value)) {
+    event.stopImmediatePropagation()
+    const id=Object.keys(fields).find(k=>fields[k]===field)
+    field.value=id?.endsWith('.alt')?values[id.slice(0,-4)].alt:values[id] ?? ''
+    $('notice').textContent='鍵は⑦の公開用の鍵の欄だけに入力してください。'
+  }
+},true)
+
 start().catch(e=>{$('notice').textContent='編集画面を準備できませんでした。'+e.message})

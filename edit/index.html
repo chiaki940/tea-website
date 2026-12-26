@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com; frame-src 'self' https://www.google.com/maps/embed https://www.google.com/maps/embed/; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com; frame-src 'self' https://www.google.com/maps/embed https://www.google.com/maps/embed/; base-uri 'self'; form-action 'none'; object-src 'none'">
 <title>ホームページを整える｜テーブル茶道</title>
 <link rel="stylesheet" href="edit.css">
 <script type="module" src="app.js"></script>
@@ -23,7 +23,7 @@
 <label>横長のよい写真がありますか<select id="wide"><option>あります</option><option>ありません</option></select></label>
 <label>文章と写真のどちらを見せたいですか<select id="priority"><option>同じくらいです</option><option>写真です</option><option>文章です</option></select></label>
 <p id="advice" role="status"></p><div id="layouts"></div></details>
-<details><summary>③ 色を選ぶ</summary><div id="sets"></div><div id="colors"></div><p role="status" id="ratio"></p></details>
+<details><summary>③ 色と書体を選ぶ</summary><div id="sets"></div><div id="colors"></div><p role="status" id="ratio"></p><div id="samples"></div></details>
 <details><summary>④ 写真を入れる</summary><p>写真を選ぶか、各欄にドラッグして離します。撮影場所などの記録を除いてJPEGにします。SNS用は中央を横長に切り取ります。</p><div id="photos"></div></details>
 <details><summary>⑤ 文字と予約先・地図を直す</summary><div id="words"></div></details>
 <details><summary>⑥ Canvaと見比べる</summary>
@@ -36,7 +36,26 @@
 <label>制作を手伝うエージェントへの依頼文<textarea id="prompt" rows="5" readonly></textarea></label>
 <button id="copy">依頼文をコピーする</button><span role="status" id="copied"></span></details>
 <details><summary>⑦ 確認と公開</summary>
-<p id="check"></p><button id="save" disabled>反映用ファイルを保存</button>
+<details><summary>初めての設定（公開用の鍵を作ります）</summary>
+<p>このサイト用の鍵を作れるのは、リポジトリの持ち主 chiaki940 の方だけです。</p>
+<ol>
+<li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">GitHub の Fine-grained personal access token 作成画面</a>を開きます。</li>
+<li>名前（Token name）を入力し、期限（Expiration）は90日など短めにします。</li>
+<li>Repository access で Only select repositories を選び、tea-website だけを指定します。</li>
+<li>Permissions の Repository permissions で Contents を Read and write にします。</li>
+<li>Generate token で作成し、鍵をコピーして下の鍵の欄に貼り付けます。</li>
+</ol><p>鍵は人に見せず、エージェントにも渡さないでください。不要になったら GitHub で削除してください。</p></details>
+<form id="publication" method="post">
+<input hidden autocomplete="username" name="username" value="tea-website">
+<label>公開用の鍵<input id="key" type="password" autocomplete="current-password" required></label>
+<label><input type="checkbox" id="remember"> このブラウザに鍵を覚えさせる</label>
+<p>共用パソコンでは保存せず、ブラウザのパスワード保存も断ってください。ブラウザのパスワード管理に保存した鍵は、そちらで別途削除してください。同じ chiaki940.github.io で他の方が作ったページも公開している場合は、鍵を覚えさせないでください。</p>
+<button type="button" id="forget">鍵を消す</button><p role="status" id="keyStatus"></p>
+<p id="check"></p><p>未記入でも公開できます。main の更新前に失敗した場合、公開内容は変わりません。</p>
+<div class="publish"><button id="publish" disabled>公開する</button><span id="summary"></span></div>
+<p role="status" id="progress"></p><a id="result" href="../index.html" target="_blank" rel="noreferrer" hidden>公開ページを確認する</a>
+</form>
+<h3>ボタンで公開できないとき</h3><p>持ち主以外の方も、こちらで ZIP を保存してください。</p><button id="save" disabled>反映用ファイルを保存</button>
 <div id="guide" hidden><ol>
 <li>保存した tea-website-update.zip を開きます。複数のファイルをまとめたものです。</li>
 <li><a href="https://github.com/chiaki940/tea-website/upload/main" target="_blank" rel="noopener noreferrer">GitHubのアップロード画面</a>を開きます。サイトの保管場所の持ち主か、編集を許された方のGitHubログインが必要です。</li>

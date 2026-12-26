@@ -63,3 +63,8 @@ test('サロン名に記号があっても連動を正しく判定します', ()
     .replace(/(property="og:(?:site_name|title)" content=")(.*?)("><)/g, (_, a, value, b) => a + value.replaceAll('"', '&quot;') + b)
   assert.deepEqual(run(renamed).errors, [])
 })
+
+test('書体の欠落、未知の値、読み込み先の不一致を検出します',()=>{
+  for(const [from,to] of [['--font-heading','--other'],['"Noto Serif JP",serif','"Unknown",serif'],['id="fonts"',''],['display=swap','display=block']])
+    assert.ok(run(html.replace(from,to)).errors.length)
+})

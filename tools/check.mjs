@@ -1,3 +1,4 @@
+import {fontURL,fontValue} from '../edit/lib.js'
 import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,12 +55,24 @@ export function check(html = read('index.html'), map = JSON.parse(read('design/s
   const css = one('style.css', n => n.tag === 'link' && n.a.href === 'style.css' && n.a.rel === 'stylesheet')
   if (nodes.indexOf(css) >= nodes.indexOf(theme)) errors.push('theme は style.css の後に置きます')
   const rules = theme.text.match(/^\s*:root\s*\{([^{}]*)\}\s*$/)?.[1] ?? ''
+  const fonts = new Map()
   const colors = new Set(map.colors.map(c => c.var))
   for (const rule of rules.split(';').filter(r => r.trim())) {
     const [key,value,...rest] = rule.split(':').map(v => v.trim())
+    if (map.fontSlots.some(f=>f.var===key)) {
+      const font=map.fonts.find(f=>fontValue(f)===value)
+      if (!font || rest.length || fonts.has(key)) errors.push('書体が不正です '+key)
+      else fonts.set(key,font)
+      continue
+    }
     if (!colors.delete(key) || rest.length || !/^#[\da-f]{6}$/i.test(value)) errors.push('theme の色が不正です ' + rule)
   }
   for (const key of colors) errors.push('theme に色がありません ' + key)
+
+  const link=one('link#fonts', n=>n.tag==='link' && n.a.id==='fonts')
+  const selected=map.fontSlots.map(f=>fonts.get(f.var))
+  if (selected.includes(undefined) || link.a.rel!=='stylesheet' || link.a.href!==fontURL(selected))
+    errors.push('書体の変数と読み込み先を確認してください')
 
   const sections = new Set(map.sections.map(s => s.id).filter(id => id !== 'common'))
   const slots = new Map(map.slots.map(s => [s.id,s]))

@@ -51,3 +51,41 @@ test('無圧縮ZIPのCRCと中身をunzipで検査します',async()=>{
     assert.equal(execFileSync('unzip',['-p',path,'index.html']).toString(),html)
   } finally {rmSync(dir,{recursive:true})}
 })
+
+import {fontURL,themeValues,validDraft,delta,mergeLatest} from './lib.js'
+import {readFileSync} from 'node:fs'
+const site=JSON.parse(readFileSync(new URL('../design/site-map.json',import.meta.url)))
+test('書体を重複させず名簿の太さを読み込みます',()=>{
+  const serif=site.fonts.find(f=>f.id==='noto-serif')
+  const klee=site.fonts.find(f=>f.id==='klee')
+  const prefix='https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600'
+  assert.equal(fontURL([serif,serif]),prefix+'&display=swap')
+  assert.equal(fontURL([serif,klee]),prefix+'&family=Klee+One:wght@400;600&display=swap')
+})
+test('旧テーマと未知の下書きを扱います',()=>{
+  const css=':root{'+site.colors.map(c=>c.var+':#123456').join(';')+'}'
+  assert.equal(themeValues(site,css)['--font-body'],'noto-serif')
+  assert.deepEqual(validDraft(site,{'--font-heading':'klee','--font-body':'unknown','--ink':'red'}),{'--font-heading':'klee'})
+})
+test('写真と説明、色と書体を個別に最新版へ反映します',()=>{
+  const base={photo:{src:'a',alt:'元'},'--ink':'#222222','--font-body':'klee'}
+  const patch=delta(base,{...base,photo:{src:'a',alt:'茶'},'--font-body':'zen-old'})
+  const latest={...base,photo:{src:'b',alt:'元'},'--ink':'#111111'}
+  assert.deepEqual(mergeLatest(latest,patch),{...latest,photo:{src:'b',alt:'茶'},'--font-body':'zen-old'})
+  assert.throws(()=>mergeLatest({},patch),/編集欄/)
+})
+
+test('未知の書体は表示時に既定に戻し、最新版への書き込み時は止めます',()=>{
+  const css=':root{'+site.colors.map(c=>c.var+':#123456').join(';')+';--font-body:"Unknown",serif}'
+  assert.equal(themeValues(site,css)['--font-body'],'noto-serif')
+  assert.throws(()=>themeValues(site,css,true),/書体/)
+})
+
+test('公開中に加えた変更は新しい下書きとして残ります',()=>{
+  const snapshot={title:'送信済み',photo:{src:'a.jpg',alt:'茶',hash:'a',blob:true},price:'旧料金'}
+  const current={...snapshot,title:'編集中',photo:{...snapshot.photo,alt:'抹茶'}}
+  const latest={title:'送信済み',photo:{src:'a.jpg',alt:'茶'},price:'新料金'}
+  assert.deepEqual(rebase(latest,delta(snapshot,current)),{
+    title:'編集中',photo:{src:'a.jpg',alt:'抹茶'},price:'新料金'
+  })
+})

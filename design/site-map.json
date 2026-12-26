@@ -97,6 +97,67 @@
    "label": "小見出しの色"
   }
  ],
+ "fontSlots": [
+  {
+   "var": "--font-heading",
+   "label": "見出しの書体"
+  },
+  {
+   "var": "--font-body",
+   "label": "本文の書体"
+  }
+ ],
+ "fonts": [
+  {
+   "id": "noto-serif",
+   "family": "Noto Serif JP",
+   "weights": "400;500;600",
+   "fallback": "serif",
+   "label": "本格的で落ち着いた明朝体"
+  },
+  {
+   "id": "shippori",
+   "family": "Shippori Mincho",
+   "weights": "400;500;600",
+   "fallback": "serif",
+   "label": "やわらかく上品な明朝体"
+  },
+  {
+   "id": "zen-old",
+   "family": "Zen Old Mincho",
+   "weights": "400;500;600",
+   "fallback": "serif",
+   "label": "昔の本のような趣のある明朝体"
+  },
+  {
+   "id": "noto-sans",
+   "family": "Noto Sans JP",
+   "weights": "400;500;600",
+   "fallback": "sans-serif",
+   "label": "小さな文字でも読みやすいゴシック体"
+  },
+  {
+   "id": "zen-kaku",
+   "family": "Zen Kaku Gothic New",
+   "weights": "400;500;700",
+   "fallback": "sans-serif",
+   "label": "すっきりした現代的なゴシック体"
+  },
+  {
+   "id": "zen-maru",
+   "family": "Zen Maru Gothic",
+   "weights": "400;500;700",
+   "fallback": "sans-serif",
+   "label": "親しみやすい丸ゴシック体"
+  },
+  {
+   "id": "klee",
+   "family": "Klee One",
+   "weights": "400;600",
+   "fallback": "serif",
+   "label": "手書きのような温かい書体"
+  }
+ ],
  "slots": [
   {
    "id": "salon.name",

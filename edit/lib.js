@@ -101,3 +101,55 @@ export async function zip(files) {
   return new Blob([...local,...directory,Uint8Array.of(80,75,5,6,0,0,0,0,...count,...count,
     ...long(size),...long(offset),0,0)],{type:'application/zip'})
 }
+
+export const fontValue = f => '"'+f.family+'",'+f.fallback
+export function fontURL(fonts) {
+  const families=new Set(fonts.map(f=>'family='+encodeURIComponent(f.family).replaceAll('%20','+')+':wght@'+f.weights))
+  return 'https://fonts.googleapis.com/css2?'+[...families,'display=swap'].join('&')
+}
+
+export function themeValues(site,css,strict=false) {
+  const rules=Object.fromEntries(css.slice(css.indexOf('{')+1,css.lastIndexOf('}')).split(';')
+    .map(rule=>rule.split(':').map(s=>s.trim())))
+  const result={}
+  for(const {var:key} of site.colors) {
+    if(!/^#[a-f0-9]{6}$/i.test(rules[key])) throw Error('色の設定を確認してください。')
+    result[key]=rules[key].toLowerCase()
+  }
+  for(const {var:key} of site.fontSlots) {
+    const font=site.fonts.find(f=>fontValue(f)===rules[key])
+    if(strict && Object.hasOwn(rules,key) && !font) throw Error('書体の設定を確認してください。')
+    result[key]=font?.id ?? 'noto-serif'
+  }
+  return result
+}
+
+export function validDraft(site,draft) {
+  return Object.fromEntries(Object.entries(draft).filter(([id,v])=>{
+    if(id==='layout') return site.layouts.some(l=>l.id===v)
+    if(site.fontSlots.some(f=>f.var===id)) return site.fonts.some(f=>f.id===v)
+    if(id.startsWith('--')) return site.colors.some(c=>c.var===id) && /^#[a-f0-9]{6}$/i.test(v)
+    return true
+  }))
+}
+
+// 写真と説明を独立させ、別の人が直した方を保持します。
+export function delta(base,current) {
+  const patch=changes(base,current)
+  for(const [id,v] of Object.entries(patch)) {
+    if(typeof v!=='object') continue
+    const photo=v.src!==base[id].src || v.hash!==base[id].hash
+    patch[id]=photo?{src:v.src,hash:v.hash,blob:v.blob}:{}
+    if(v.alt!==base[id].alt) patch[id].alt=v.alt
+  }
+  return patch
+}
+
+export function mergeLatest(latest,patch) {
+  const result={...latest}
+  for(const [id,v] of Object.entries(patch)) {
+    if(!Object.hasOwn(latest,id)) throw Error('編集欄がありません。再読み込みしてください。')
+    result[id]=typeof v==='object'?{...latest[id],...v}:v
+  }
+  return result
+}
