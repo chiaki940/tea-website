@@ -89,3 +89,29 @@ test('公開中に加えた変更は新しい下書きとして残ります',()=
     title:'編集中',photo:{src:'a.jpg',alt:'抹茶'},price:'新料金'
   })
 })
+
+test('旧形式の標準サイズから変更した方だけを最新版に反映します',()=>{
+  const css=':root{'+site.colors.map(c=>c.var+':#123456').join(';')
+  const base=themeValues(site,css+'}',true)
+  assert.equal(base['--size-heading'],'1')
+  assert.equal(base['--size-body'],'1')
+  const patch=delta(base,{...base,'--size-body':'1.45'})
+  const latest=themeValues(site,css+';--size-heading:0.85;--size-body:1.15}',true)
+  assert.deepEqual(mergeLatest(latest,patch),{...latest,'--size-heading':'0.85','--size-body':'1.45'})
+})
+
+test('文字サイズの下書きと最新版を見出し・本文別に検証します',()=>{
+  const css=':root{'+site.colors.map(c=>c.var+':#123456').join(';')+';'
+  for(const slot of site.sizeSlots) {
+    for(const {value} of slot.options) {
+      const draft={[slot.var]:value}
+      assert.deepEqual(validDraft(site,draft),draft)
+      assert.equal(themeValues(site,css+slot.var+':'+value+'}',true)[slot.var],value)
+    }
+  }
+  assert.deepEqual(validDraft(site,{'--size-heading':'1.45','--size-body':'0.85','--size-extra':'1'}),{})
+  for(const rule of ['--size-heading:1.45','--size-body:0.85','--size-body:1px','--size-body:1:2','--size-extra:1','--size-body:2;--size-body:1']) {
+    assert.equal(themeValues(site,css+rule+'}')['--size-body'],'1')
+    assert.throws(()=>themeValues(site,css+rule+'}',true),/文字サイズ/)
+  }
+})

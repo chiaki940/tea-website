@@ -87,6 +87,7 @@ function setTheme(doc,state) {
   const selected=site.fontSlots.map(c=>site.fonts.find(f=>f.id===state[c.var]))
   const rules=site.colors.map(c=>c.var+':'+state[c.var])
   site.fontSlots.forEach((c,i)=>rules.push(c.var+':'+fontValue(selected[i])))
+  for(const slot of site.sizeSlots) rules.push(slot.var+':'+state[slot.var])
   doc.getElementById('theme').textContent=':root{'+rules.join(';')+'}'
   const sheet=doc.querySelector('link#fonts,link[href^="https://fonts.googleapis.com/css2"]') || add(doc.head,'link')
   sheet.id='fonts'
@@ -108,7 +109,7 @@ function readPage(doc,strict=false) {
 let busy=false, publishingPhotos=new Set()
 const labels=patch=>Object.keys(patch).map(id=>{
   if(id==='layout') return '配置'
-  if(id.startsWith('--')) return [...site.colors,...site.fontSlots].find(c=>c.var===id).label
+  if(id.startsWith('--')) return [...site.colors,...site.fontSlots,...site.sizeSlots].find(c=>c.var===id).label
   const slot=site.slots.find(s=>s.id===id)
   return site.sections.find(s=>s.id===slot.section).label+'の'+slot.label
 })
@@ -297,19 +298,26 @@ function controls() {
   const sheet=add(document.head,'link')
   sheet.rel='stylesheet'
   sheet.href=fontURL(site.fonts)
-  for(const slot of site.fontSlots) {
+  for(const slot of [...site.fontSlots,...site.sizeSlots]) {
     const group=add($('samples'),'fieldset')
     add(group,'legend',slot.label)
-    for(const font of site.fonts) {
+    if(slot.var==='--size-body')
+      add(group,'p','スマートフォンで読みにくいときは『大きめ』以上がおすすめです。')
+    for(const option of slot.options ?? site.fonts) {
       const label=add(group,'label')
-      label.style.fontFamily=fontValue(font)
       const radio=add(label,'input')
       radio.type='radio'
       radio.name=slot.var
-      radio.value=font.id
-      radio.onchange=()=>change(slot.var,font.id)
-      label.append('お茶の時間　'+font.family)
-      add(label,'small',font.label)
+      radio.value=option.value ?? option.id
+      radio.onchange=()=>change(slot.var,radio.value)
+      if(slot.options) {
+        label.append(option.label+'　')
+        add(label,'span','お茶の時間').style.fontSize=option.value+'em'
+      } else {
+        label.style.fontFamily=fontValue(option)
+        label.append('お茶の時間　'+option.family)
+        add(label,'small',option.label)
+      }
     }
   }
   for(const layout of site.layouts) {
@@ -547,7 +555,7 @@ function prepareFiles(html,patch) {
     apply(doc,id,false,state)
     if(v.blob) files[v.src]=v.blob
   }
-  if(!doc.querySelector('link#fonts') || site.fontSlots.some(s=>!doc.getElementById('theme').textContent.includes(s.var)))
+  if(!doc.querySelector('link#fonts') || [...site.fontSlots,...site.sizeSlots].some(s=>!doc.getElementById('theme').textContent.includes(s.var)))
     setTheme(doc,state)
   const after=doc.documentElement.outerHTML
   files['index.html']=before===after?html:'<!doctype html>\n'+after

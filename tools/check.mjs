@@ -55,10 +55,17 @@ export function check(html = read('index.html'), map = JSON.parse(read('design/s
   const css = one('style.css', n => n.tag === 'link' && n.a.href === 'style.css' && n.a.rel === 'stylesheet')
   if (nodes.indexOf(css) >= nodes.indexOf(theme)) errors.push('theme は style.css の後に置きます')
   const rules = theme.text.match(/^\s*:root\s*\{([^{}]*)\}\s*$/)?.[1] ?? ''
+  const sizes = new Map(map.sizeSlots.map(s=>[s.var,s.options]))
   const fonts = new Map()
   const colors = new Set(map.colors.map(c => c.var))
   for (const rule of rules.split(';').filter(r => r.trim())) {
     const [key,value,...rest] = rule.split(':').map(v => v.trim())
+    if (key.startsWith('--size-')) {
+      const options=sizes.get(key)
+      if (!options?.some(o=>o.value===value) || rest.length) errors.push('文字サイズが不正です '+key)
+      sizes.delete(key)
+      continue
+    }
     if (map.fontSlots.some(f=>f.var===key)) {
       const font=map.fonts.find(f=>fontValue(f)===value)
       if (!font || rest.length || fonts.has(key)) errors.push('書体が不正です '+key)
@@ -67,6 +74,7 @@ export function check(html = read('index.html'), map = JSON.parse(read('design/s
     }
     if (!colors.delete(key) || rest.length || !/^#[\da-f]{6}$/i.test(value)) errors.push('theme の色が不正です ' + rule)
   }
+  for (const key of sizes.keys()) errors.push('theme に文字サイズがありません '+key)
   for (const key of colors) errors.push('theme に色がありません ' + key)
 
   const link=one('link#fonts', n=>n.tag==='link' && n.a.id==='fonts')

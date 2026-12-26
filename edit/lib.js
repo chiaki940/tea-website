@@ -109,8 +109,9 @@ export function fontURL(fonts) {
 }
 
 export function themeValues(site,css,strict=false) {
-  const rules=Object.fromEntries(css.slice(css.indexOf('{')+1,css.lastIndexOf('}')).split(';')
-    .map(rule=>rule.split(':').map(s=>s.trim())))
+  const entries=css.slice(css.indexOf('{')+1,css.lastIndexOf('}')).split(';')
+    .map(rule=>rule.split(':').map(s=>s.trim()))
+  const rules=Object.fromEntries(entries)
   const result={}
   for(const {var:key} of site.colors) {
     if(!/^#[a-f0-9]{6}$/i.test(rules[key])) throw Error('色の設定を確認してください。')
@@ -121,6 +122,18 @@ export function themeValues(site,css,strict=false) {
     if(strict && Object.hasOwn(rules,key) && !font) throw Error('書体の設定を確認してください。')
     result[key]=font?.id ?? 'noto-serif'
   }
+  for(const slot of site.sizeSlots) result[slot.var]=slot.default
+  const seen=new Set()
+  for(const [key,value,...extra] of entries) {
+    if(!key.startsWith('--size-')) continue
+    const slot=site.sizeSlots.find(s=>s.var===key)
+    if(extra.length || seen.has(key) || !slot?.options.some(o=>o.value===value)) {
+      if(strict) throw Error('文字サイズの設定を確認してください。')
+      continue
+    }
+    seen.add(key)
+    result[key]=value
+  }
   return result
 }
 
@@ -128,6 +141,8 @@ export function validDraft(site,draft) {
   return Object.fromEntries(Object.entries(draft).filter(([id,v])=>{
     if(id==='layout') return site.layouts.some(l=>l.id===v)
     if(site.fontSlots.some(f=>f.var===id)) return site.fonts.some(f=>f.id===v)
+    const size=site.sizeSlots.find(s=>s.var===id)
+    if(size) return size.options.some(o=>o.value===v)
     if(id.startsWith('--')) return site.colors.some(c=>c.var===id) && /^#[a-f0-9]{6}$/i.test(v)
     return true
   }))

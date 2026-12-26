@@ -158,6 +158,54 @@
    "label": "手書きのような温かい書体"
   }
  ],
+ "sizeSlots": [
+  {
+   "var": "--size-heading",
+   "label": "見出しの大きさ",
+   "default": "1",
+   "options": [
+    {
+     "value": "0.85",
+     "label": "小さめ"
+    },
+    {
+     "value": "1",
+     "label": "標準"
+    },
+    {
+     "value": "1.15",
+     "label": "大きめ"
+    },
+    {
+     "value": "1.3",
+     "label": "特大"
+    }
+   ]
+  },
+  {
+   "var": "--size-body",
+   "label": "本文の大きさ",
+   "default": "1",
+   "options": [
+    {
+     "value": "1",
+     "label": "標準"
+    },
+    {
+     "value": "1.15",
+     "label": "大きめ"
+    },
+    {
+     "value": "1.3",
+     "label": "特大"
+    },
+    {
+     "value": "1.45",
+     "label": "最大"
+    }
+   ]
+  }
+ ],
  "slots": [
   {
    "id": "salon.name",

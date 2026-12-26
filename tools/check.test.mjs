@@ -68,3 +68,13 @@ test('書体の欠落、未知の値、読み込み先の不一致を検出し�
   for(const [from,to] of [['--font-heading','--other'],['"Noto Serif JP",serif','"Unknown",serif'],['id="fonts"',''],['display=swap','display=block']])
     assert.ok(run(html.replace(from,to)).errors.length)
 })
+
+test('文字サイズの欠落、重複、余分な変数、段階外の値を検出します',()=>{
+  const replaceSizes=rules=>html.replace(/--size-heading:[^;}]+;--size-body:[^;}]+/,rules)
+  const valid='--size-heading:0.85;--size-body:1.45'
+  assert.deepEqual(run(replaceSizes(valid)).errors,[])
+  for(const rules of ['', '--size-body:1', '--size-heading:1', valid+';--size-body:1',
+    valid+';--size-extra:1', '--size-heading:1.45;--size-body:0.85', valid+'px']) {
+    assert.ok(run(replaceSizes(rules)).errors.some(e=>e.includes('文字サイズ')))
+  }
+})
