@@ -76,3 +76,71 @@ img,.map,.map iframe{min-width:0}
 
 /* ロゴ「真誠庵」も丸みのある可愛い書体に */
 .logo{font-family:"Zen Maru Gothic","Noto Serif JP",sans-serif;font-weight:700;letter-spacing:.08em}
+
+
+/* 新しいトップページデザイン */
+:root{--paper:#f4f0e5;--ink:#302e27;--green:#394832;--sage:#dfe4cf;--rust:#8e5746}
+.header{background:#c8f0ad;min-height:56px;padding:0 4.5%}
+.header .logo{font-size:clamp(18px,2vw,25px);color:#24452a;padding-right:32px}
+.logo::before{display:none}
+.logo::after{content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);width:29px;height:29px;background:url('images/bear1.webp') center/contain no-repeat}
+.header nav{gap:clamp(10px,2vw,28px);font-size:10px}
+.hero{background:#c8f0ad;grid-template-columns:48% 52%;min-height:clamp(300px,34vw,490px)}
+.hero-copy{padding:38px 7% 42px 9%;justify-content:center}
+.hero h1{font-size:clamp(25px,3vw,42px);white-space:nowrap;color:#29291f;letter-spacing:.08em}
+.hero-copy>p:not(.eyebrow){font-size:11px;line-height:2.05}
+.hero .eyebrow{color:#5b684e}
+.hero>img{min-height:0;height:100%;max-height:490px}
+.hero .button{min-width:140px;padding:9px 20px;font-size:10px}
+.facts{padding:25px 7%;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.facts div{padding:0 14px}
+.facts strong{font-size:clamp(15px,1.7vw,23px)}
+.split{background:#fff;min-height:340px;grid-template-columns:1.08fr .92fr}
+.copy{padding:58px 9%}
+.split>img{min-height:340px}
+#about .copy p:not(.eyebrow){font-size:10px;line-height:2.15}
+#about h2{font-size:clamp(20px,2vw,28px)}
+#flow,.gallery{background:#f4f0e5}
+#flow{padding-top:62px;padding-bottom:52px}
+#flow h2,.gallery h2{font-size:clamp(21px,2vw,29px)}
+.steps{margin-top:58px;gap:18px}
+.steps h3{font-size:12px}
+.steps p{font-size:9px;line-height:1.9}
+.gallery{padding-top:50px;padding-bottom:65px}
+.photos{grid-template-columns:1.35fr .9fr;align-items:start;gap:34px}
+.photos img{height:clamp(150px,20vw,240px)}
+.photos figure:nth-child(2) img{height:clamp(190px,27vw,290px)}
+.photos figcaption{font-size:9px}
+.teacher{background:#fff;grid-template-columns:.9fr 1.1fr}
+.teacher>img{min-height:300px}
+.teacher .copy{padding-left:10%;padding-right:10%}
+.teacher .copy p:not(.eyebrow){font-size:10px;line-height:2.1}
+.access{background:#f4f0e5;grid-template-columns:1fr 1fr;gap:8%;padding-top:65px;padding-bottom:65px}
+.map{min-height:200px}
+.reserve{background:#394832;padding-top:62px;padding-bottom:65px}
+.reserve h2{font-size:clamp(20px,2vw,28px)}
+.reserve-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:34px 0}
+.reserve-grid h3{font-size:11px}
+.reserve-grid p{font-size:9px;line-height:1.9}
+.reserve .button{margin-top:18px}
+.footer{background:#292721;padding:25px 7%;grid-template-columns:1fr 2fr}
+.footer nav{font-size:9px;gap:14px}
+.footer small{display:none}
+@media(max-width:479px){
+ .header{padding:0 6%}
+ .header nav{display:none}
+ .menu{display:block}
+ .hero{grid-template-columns:1fr;min-height:0}
+ .hero-copy{padding:42px 8%}
+ .hero>img{height:62vw;min-height:230px}
+ .hero h1{white-space:normal}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px;padding:22px 6%}
+ .facts div:nth-child(2){border:0}
+ .split,.teacher{grid-template-columns:1fr}
+ .split>img,.teacher>img{height:62vw;min-height:230px}
+ .photos{grid-template-columns:1fr}
+ .photos img,.photos figure:nth-child(2) img{height:58vw}
+ .access{grid-template-columns:1fr}
+ .reserve-grid{grid-template-columns:1fr 1fr}
+ .footer{grid-template-columns:1fr}
+}
