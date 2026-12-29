@@ -66,3 +66,7 @@ img,.map,.map iframe{min-width:0}
 [data-layout="simple"] #tokushoho dt{padding-bottom:6px}
 [data-layout="simple"] #tokushoho dd{border:0;padding:0 0 24px}
 [data-layout="simple"] .photos{margin-inline:auto}
+
+/* 真誠庵のロゴ：文字を大きくし、くまのイラストを背景に配置 */
+.logo{position:relative;isolation:isolate;display:inline-block;padding:7px 16px;font-size:calc(25px * var(--size-heading));letter-spacing:.1em;white-space:nowrap}
+.logo::before{content:"";position:absolute;z-index:-1;inset:-9px -12px;background:url('images/bear1.webp') center/contain no-repeat;opacity:.42;pointer-events:none}
