@@ -70,3 +70,6 @@ img,.map,.map iframe{min-width:0}
 /* 真誠庵のロゴ：文字を大きくし、くまのイラストを背景に配置 */
 .logo{position:relative;isolation:isolate;display:inline-block;padding:7px 16px;font-size:calc(25px * var(--size-heading));letter-spacing:.1em;white-space:nowrap}
 .logo::before{content:"";position:absolute;z-index:-1;inset:-9px -12px;background:url('images/bear1.webp') center/contain no-repeat;opacity:.42;pointer-events:none}
+
+/* ヒーロー見出しを丸みのある可愛い書体に */
+.hero h1{font-family:"Zen Maru Gothic","Noto Serif JP",sans-serif;font-weight:700;letter-spacing:.04em;color:var(--green)}
