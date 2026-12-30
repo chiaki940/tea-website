@@ -208,3 +208,17 @@ h2,#about h2,#flow h2,.gallery h2,.reserve h2{font-size:calc(clamp(24px,2.5vw,34
   .reserve-grid{grid-template-columns:1fr}
   .facts strong{font-size:calc(17px * var(--size-body))}
 }
+
+/* PC表示：説明文・メニューをさらに読みやすく（スマートフォンは従来どおり） */
+@media(min-width:701px){
+  body{font-size:calc(18px * var(--size-body))}
+  .hero-copy>p:not(.eyebrow),.copy p:not(.eyebrow),#about .copy p:not(.eyebrow),.teacher .copy p:not(.eyebrow){font-size:calc(clamp(17px,1.4vw,19px) * var(--size-body));line-height:2}
+  .teacher .copy p.muted{font-size:calc(16px * var(--size-body))}
+  .steps p,.reserve-grid p,.photos figcaption,.access p{font-size:calc(16px * var(--size-body));line-height:1.9}
+  .steps h3,.reserve-grid h3,.access h3{font-size:calc(18px * var(--size-heading))}
+  .header nav,.footer nav{font-size:calc(14px * var(--size-body))}
+  .eyebrow,.facts small{font-size:calc(14px * var(--size-body))}
+  h2,#about h2,#flow h2,.gallery h2,.reserve h2{font-size:calc(clamp(26px,2.6vw,36px) * var(--size-heading))}
+  .button,.hero .button{font-size:calc(16px * var(--size-body))}
+  #tokushoho dl{font-size:calc(16px * var(--size-body))}
+}
